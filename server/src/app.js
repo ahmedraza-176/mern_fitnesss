@@ -1,9 +1,9 @@
 const express = require("express");
 const cors = require("cors");
 // const helmet = require("helmet")
-// const cooikeParser = require("cookie-parser")
-// const authRoutes = require("./routes/auth.routes")
-// const workoutRoutes = require("./routes/workout.routes")
+const cooikeParser = require("cookie-parser")
+const authRoutes = require("./routes/auth.routes")
+const workoutRoutes = require("./routes/workout.routes")
 // const {notFound} = require("./middleware/notFound.middleware")
 // // const {errorHanlde} = require("./middleware/error.middleware")
 
@@ -18,7 +18,7 @@ app.use(cors({origin: process.env.CLIENT_URL,
 
 app.use(express.json({limit: "100kb"}));
 
-// app.use(cooikeParser());
+app.use(cooikeParser());
 
 // // Basic route
 // app.get("/", (req, res) => {
@@ -31,8 +31,8 @@ app.use(express.json({limit: "100kb"}));
 //   res.json({status: "ok"});
 // });
 
-// app.use("/api/v1/auth", authRoutes);
-// app.use("/api/v1/workouts", workoutRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/workouts", workoutRoutes);
 
 // app.use(notFound);
 // app.use(errorHandler);
@@ -49,4 +49,4 @@ app.use(express.json({limit: "100kb"}));
 //   });
 // });
 
-module.exports = app;
+module.exports = app

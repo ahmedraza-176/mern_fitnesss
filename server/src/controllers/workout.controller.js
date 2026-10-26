@@ -1,6 +1,6 @@
-import WorkoutRoutine from "../models/WorkoutRoutine.js";
+const WorkoutRoutine = require("../models/WorkoutRoutine.js")
 
-export async function listWorkouts(req, res, next) {
+const listWorkouts = async(req, res, next) => {
   try {
     const workouts = await WorkoutRoutine.find({
       userId: req.user.id
@@ -17,3 +17,5 @@ export async function listWorkouts(req, res, next) {
     next(error);
   }
 }
+
+module.exports = listWorkouts

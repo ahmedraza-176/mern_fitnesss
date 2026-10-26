@@ -1,24 +1,48 @@
 require("dotenv").config();
-const app = require("./app");
-const connectDB = require("./config/database");
 
+const express = require("express");
+const mongoose = require("mongoose");
+const cookieParser = require("cookie-parser");
+
+const authRoutes = require("./routes/authRoutes.js");
+const errorMiddleware = require("./middleware/errorMiddleware.js");
+
+const app = express();
 const PORT = process.env.PORT || 5000;
 
 async function startServer() {
-  try {
-    // Connect to MongoDB first
-    await connectDB();
-
-    // Start the HTTP server
-    app.listen(PORT, () => {
-      console.log(
-        `Fitness Tracker API running on port ${PORT}`
-      );
-    });
-  } catch (error) {
-    console.error("Failed to start server:", error);
-    process.exit(1);
+  if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) {
+    throw new Error("MONGODB_URI and JWT_SECRET must be configured.");
   }
+
+  if (Buffer.byteLength(process.env.JWT_SECRET, "utf8") < 32) {
+    throw new Error("JWT_SECRET must contain at least 32 bytes.");
+  }
+
+  app.disable("x-powered-by");
+
+  app.use(express.json({ limit: "10kb" }));
+  app.use(cookieParser());
+
+  app.use("/api/auth", authRoutes);
+
+  app.use((req, res) => {
+    res.status(404).json({
+      success: false,
+      message: "Route not found.",
+    });
+  });
+
+  app.use(errorMiddleware);
+
+  await mongoose.connect(process.env.MONGODB_URI);
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 }
 
-startServer();
+startServer().catch((error) => {
+  console.error("Failed to start server:", error.message);
+  process.exit(1);
+});
