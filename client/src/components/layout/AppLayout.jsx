@@ -4,5 +4,5 @@ import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 
 export default function AppLayout() {
-    return <><Header /> <main> <Outlet /> </main> <Footer /> </>
+    return <><Header /> <main> <Outlet /> </main> <Footer /> </>;
 }
