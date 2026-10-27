@@ -11,4 +11,11 @@ const api = axios.create({
   }
 });
 
-export default api;
+export function submitSupport(body) {
+  return apiRequest('/support', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+export default api ;

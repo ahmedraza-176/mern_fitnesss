@@ -15,7 +15,7 @@ const faqs = [
 export default function Home() {
     return <>
         <section className="hero section-pad">
-            <div className="container hero-gird">
+            <div className="container hero-grid">
                 <div className="hero-copy">
                   <div className="eyebrow"><span className="eyebrow-dot"/> YOUR ROUTINE, REIMAGINED</div><h1>BUILD a stronger you. <em>One day at a time.</em></h1><p className="hero-lede">A calmer, smarter way yo track your workout, nutrition, and progress — all in one place.</p>
                      <div className="hero-actions"><Link to="/register" className="button button-lime">Start for free <ArrowUpRight size={17} /></Link><Link to="/features" className="text-link"><span className="play-icon"><Play size={13} fill="currentColor" /></span> Explore features</Link></div>
