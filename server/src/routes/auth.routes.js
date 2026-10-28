@@ -5,12 +5,12 @@ const {
   login,
   logout,
   getMe,
-} = require("../controllers/authController.js");
+} = require("../controllers/auth.controller.js");
 
 const {
   authenticate,
   authorize,
-} = require("../middleware/authMiddleware.js");
+} = require("../middleware/auth.middleware.js");
 
 const router = express.Router();
 

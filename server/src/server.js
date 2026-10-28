@@ -4,8 +4,8 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cookieParser = require("cookie-parser");
 
-const authRoutes = require("./routes/authRoutes.js");
-const errorMiddleware = require("./middleware/errorMiddleware.js");
+const authRoutes = require("./routes/auth.routes.js");
+const errorMiddleware = require("./middleware/error.middleware.js");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
