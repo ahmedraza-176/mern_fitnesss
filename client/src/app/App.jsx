@@ -7,7 +7,7 @@ import About from '../public/About.jsx';
 import Contact from '../public/Contact.jsx';
 import Help from '../public/Help.jsx';
 import Legal from '../public/Legal.jsx';
-import AuthPage from '../features/auth/components/AuthPage.jsx';
+import AuthPage from '../features/auth/AuthPage.jsx';
 import VerifyEmail from '../features/auth/VerifyEmail.jsx';
 // import heroImg from './assets/hero.png';
 // import reactLogo from './assets/react.svg';

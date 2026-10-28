@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Activity, ArrowUpRight, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
-import { authRequest } from '../../../services/api.js';
+import { authRequest } from '../../services/api.js';
 
 function Field({label,type='text',name, value, onChange, placeholder, required=true, autoComplete}){
     return (

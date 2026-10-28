@@ -1,80 +1,23 @@
-const jwt = require("jsonwebtoken");
-const User = require("../models/User.js");
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+const { jwtSecret } = require('../config/environment');
 
-const authenticate = async (req, res, next) => {
+function cookieValue(header, name) {
+  const entry = (header || '').split(';').map(part => part.trim()).find(part => part.startsWith(`${name}=`));
+  return entry ? decodeURIComponent(entry.slice(name.length + 1)) : null;
+}
+
+module.exports = async function requireAuth(req, res, next) {
   try {
-    const token = req.cookies?.accessToken;
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication required.",
-      });
-    }
-
-    const payload = jwt.verify(token, process.env.JWT_SECRET, {
-      algorithms: ["HS256"],
-      issuer: "your-app",
-      audience: "your-app-users",
-    });
-
-    if (typeof payload.sub !== "string") {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid or expired token.",
-      });
-    }
-
-    const user = await User.findById(payload.sub);
-
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid or expired token.",
-      });
-    }
-
+    const token = cookieValue(req.headers.cookie, 'formwell_access');
+    if (!token) return res.status(401).json({ message: 'Please log in to continue.' });
+    const payload = jwt.verify(token, jwtSecret, { issuer: 'formwell-api', audience: 'formwell-client' });
+    const user = await User.findById(payload.sub).select('+tokenVersion');
+    if (!user || payload.ver !== (user.tokenVersion || 0) || !user.isEmailVerified) return res.status(401).json({ message: 'Your session is no longer valid. Please log in again.' });
+    if (user.isActive === false) return res.status(403).json({ message: 'This account has been suspended. Please contact support.' });
     req.user = user;
-
-    return next();
+    next();
   } catch (error) {
-    if (
-      error.name === "JsonWebTokenError" ||
-      error.name === "TokenExpiredError" ||
-      error.name === "NotBeforeError"
-    ) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid or expired token.",
-      });
-    }
-
-    return next(error);
+    return res.status(401).json({ message: 'Your session is invalid or has expired. Please log in again.' });
   }
-};
-
-// Authorization: restrict access by role.
-const authorize = (...allowedRoles) => {
-  return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication required.",
-      });
-    }
-
-    if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: "You are not allowed to access this resource.",
-      });
-    }
-
-    return next();
-  };
-};
-
-module.exports = {
-  authenticate,
-  authorize,
 };

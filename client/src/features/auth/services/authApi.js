@@ -1,4 +1,4 @@
-import api from "../../services/api";
+import api from "../../../services/api.js";
 
 export async function registerUser(formData) {
   const response = await api.post(
