@@ -9,10 +9,12 @@ import Help from '../public/Help.jsx';
 import Legal from '../public/Legal.jsx';
 import AuthPage from '../features/auth/AuthPage.jsx';
 import VerifyEmail from '../features/auth/VerifyEmail.jsx';
-// import heroImg from './assets/hero.png';
-// import reactLogo from './assets/react.svg';
-// import viteLogo from './assets/vite.svg';
-// import './App.css';
+import Onboarding from '../features/dashboard/Onboarding.jsx'
+
+function OnboardingGuard({ children }) {
+  const user = sessionStorage.getItem('formwell_user');
+  return user ? children : <Navigate to="/login" replace />;
+}
 
 function App() {
   // const [count, setCount] = useState(0)
@@ -32,6 +34,13 @@ function App() {
       <Route path="/reset-password/:token" element={<AuthPage mode="reset" />} />
       <Route path="/verify-email/:token" element={<VerifyEmail />} />
     </Route>
+
+    <Route element={<OnboardingGuard> <Onboarding /> </OnboardingGuard>} >
+      <Route path='/onboarding/profile' element={<Onboarding step={1} />} />
+      <Route path='/onboarding/preferences' element={<Onboarding step={2} />} />
+      <Route path='/onboarding/goals' element={<Onboarding step={3} />} />
+    </Route>
+
   </Routes>;
 }
 
