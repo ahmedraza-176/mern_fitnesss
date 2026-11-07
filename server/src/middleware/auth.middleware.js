@@ -1,23 +1,41 @@
-const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const { jwtSecret } = require('../config/environment');
+const { readToken, verifyToken } = require('../utils/authToken');
+const { unauthorized, forbidden } = require('../utils/httpError');
 
-function cookieValue(header, name) {
-  const entry = (header || '').split(';').map(part => part.trim()).find(part => part.startsWith(`${name}=`));
-  return entry ? decodeURIComponent(entry.slice(name.length + 1)) : null;
+async function loadUser(req) {
+  const token = readToken(req);
+  if (!token) throw unauthorized('Please log in to continue.');
+
+  let payload;
+  try {
+    payload = verifyToken(token);
+  } catch {
+    throw unauthorized('Your session is invalid or has expired. Please log in again.');
+  }
+
+  const user = await User.findById(payload.sub).select('+tokenVersion');
+  if (!user || payload.ver !== (user.tokenVersion || 0)) throw unauthorized('Your session is no longer valid. Please log in again.');
+  if (user.isActive === false) throw forbidden('This account has been suspended. Please contact support.');
+  return user;
 }
 
-module.exports = async function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   try {
-    const token = cookieValue(req.headers.cookie, 'formwell_access');
-    if (!token) return res.status(401).json({ message: 'Please log in to continue.' });
-    const payload = jwt.verify(token, jwtSecret, { issuer: 'formwell-api', audience: 'formwell-client' });
-    const user = await User.findById(payload.sub).select('+tokenVersion');
-    if (!user || payload.ver !== (user.tokenVersion || 0) || !user.isEmailVerified) return res.status(401).json({ message: 'Your session is no longer valid. Please log in again.' });
-    if (user.isActive === false) return res.status(403).json({ message: 'This account has been suspended. Please contact support.' });
-    req.user = user;
+    req.user = await loadUser(req);
     next();
   } catch (error) {
-    return res.status(401).json({ message: 'Your session is invalid or has expired. Please log in again.' });
+    next(error);
   }
-};
+}
+
+async function requireAdmin(req, res, next) {
+  try {
+    req.user = await loadUser(req);
+    if (req.user.role !== 'admin') throw forbidden('Administrator access is required.');
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { requireAuth, requireAdmin, loadUser };

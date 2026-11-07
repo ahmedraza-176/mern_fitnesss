@@ -1,48 +1,23 @@
-require("dotenv").config();
+const app = require('./app');
+const connectDatabase = require('./config/database');
+const { port, nodeEnv } = require('./config/env');
+const { ensureSeedData } = require('./services/seed.service');
 
-const express = require("express");
-const mongoose = require("mongoose");
-const cookieParser = require("cookie-parser");
+async function start() {
+  await connectDatabase();
+  await ensureSeedData();
+  const server = app.listen(port, () => console.log(`ElevFit API listening on http://localhost:${port} (${nodeEnv})`));
 
-const authRoutes = require("./routes/auth.routes.js");
-const errorMiddleware = require("./middleware/error.middleware.js");
-
-const app = express();
-const PORT = process.env.PORT || 5000;
-
-async function startServer() {
-  if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) {
-    throw new Error("MONGODB_URI and JWT_SECRET must be configured.");
-  }
-
-  if (Buffer.byteLength(process.env.JWT_SECRET, "utf8") < 32) {
-    throw new Error("JWT_SECRET must contain at least 32 bytes.");
-  }
-
-  app.disable("x-powered-by");
-
-  app.use(express.json({ limit: "10kb" }));
-  app.use(cookieParser());
-
-  app.use("/api/auth", authRoutes);
-
-  app.use((req, res) => {
-    res.status(404).json({
-      success: false,
-      message: "Route not found.",
-    });
-  });
-
-  app.use(errorMiddleware);
-
-  await mongoose.connect(process.env.MONGODB_URI);
-
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+  const shutdown = (signal) => {
+    console.log(`${signal} received. Closing server...`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
-startServer().catch((error) => {
-  console.error("Failed to start server:", error.message);
+start().catch((error) => {
+  console.error('Server startup failed:', error.message);
   process.exit(1);
 });

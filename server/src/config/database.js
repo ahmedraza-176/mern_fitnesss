@@ -1,14 +1,14 @@
-const mongoose = require("mongoose");
-require("dotenv").config();
+const mongoose = require('mongoose');
+const { mongoUri } = require('./env');
 
-const connectDB = async () => {
+async function connectDatabase() {
+  mongoose.set('strictQuery', true);
   try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB connected");
+    await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
   } catch (error) {
-    console.error("Error connecting to MongoDB:", error);
-    process.exit(1);
+    throw new Error(`Could not connect to MongoDB at ${mongoUri}. Is MongoDB running? (${error.message})`);
   }
-};
+  console.log(`MongoDB connected: ${mongoose.connection.name}`);
+}
 
-module.exports = connectDB;
+module.exports = connectDatabase;

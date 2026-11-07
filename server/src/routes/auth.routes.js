@@ -1,15 +1,17 @@
 const router = require('express').Router();
-const rateLimit = require('express-rate-limit');
 const asyncHandler = require('../utils/asyncHandler');
-const controller = require('../controllers/auth.controller');
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false, message: { message: 'Too many authentication requests. Please try again later.' } });
+const validate = require('../middleware/validate.middleware');
+const { authLimiter } = require('../middleware/rateLimiters');
+const V = require('../validators/auth.validators');
+const c = require('../controllers/auth.controller');
 
-router.use(authLimiter);
-router.post('/register', asyncHandler(controller.register));
-router.post('/login', asyncHandler(controller.login));
-router.post('/logout', asyncHandler(controller.logout));
-router.get('/me', asyncHandler(controller.me));
-router.get('/verify-email/:token', asyncHandler(controller.verifyEmail));
-router.post('/forgot-password', asyncHandler(controller.forgotPassword));
-router.post('/reset-password', asyncHandler(controller.resetPassword));
+router.get('/me', asyncHandler(c.me));
+router.post('/logout', asyncHandler(c.logout));
+
+router.post('/register', authLimiter, validate({ body: V.register }), asyncHandler(c.register));
+router.post('/login', authLimiter, validate({ body: V.login }), asyncHandler(c.login));
+router.get('/verify-email/:token', authLimiter, validate({ params: V.tokenParam }), asyncHandler(c.verifyEmail));
+router.post('/forgot-password', authLimiter, validate({ body: V.forgotPassword }), asyncHandler(c.forgotPassword));
+router.post('/reset-password', authLimiter, validate({ body: V.resetPassword }), asyncHandler(c.resetPassword));
+
 module.exports = router;

@@ -4,7 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>elevfit</title>
+    <meta name="description" content="ElevFit — plan workouts, track nutrition, follow your progress and chat with your personal AI fitness assistant." />
+    <title>ElevFit — Elevate Your Fitness</title>
+    <script>
+      // Applied before React mounts, so the page never flashes the wrong theme on load.
+      // ThemeContext (src/context/ThemeContext.jsx) takes over from here and keeps this in sync.
+      (function () {
+        try {
+          var stored = localStorage.getItem('elevfit-theme');
+          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (error) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

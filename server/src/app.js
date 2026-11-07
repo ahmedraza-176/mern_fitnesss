@@ -1,26 +1,32 @@
-const express = require("express");
-const cors = require("cors");
-const helmet = require("helmet");
+const express = require('express');
+const helmet = require('helmet');
 const compression = require('compression');
-const cooikeParser = require("cookie-parser")
-const authRoutes = require("./routes/auth.routes")
-
-
+const cookieParser = require('cookie-parser');
+const morgan = require('morgan');
+const { nodeEnv, isProduction, isTest } = require('./config/env');
+const { corsMiddleware, blockForeignOrigins } = require('./middleware/cors');
+const { notFoundHandler, errorHandler } = require('./middleware/error.middleware');
+const { UPLOADS_ROOT, PUBLIC_PREFIX } = require('./utils/upload');
+const routes = require('./routes');
 
 const app = express();
 
-app.use(helmet());
+app.disable('x-powered-by');
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(compression());
+app.use(corsMiddleware);
+app.use(blockForeignOrigins);
+app.use(cookieParser());
+app.use(express.json({ limit: '100kb' }));
 
-app.use(cors({origin: process.env.CLIENT_URL,
-  credentials: true
-}));
+app.use((req, res, next) => { if (req.body === undefined) req.body = {}; next(); });
+if (!isTest) app.use(morgan(isProduction ? 'combined' : 'dev'));
+if (!isProduction && !isTest) console.log(`Starting in ${nodeEnv} mode`);
 
-app.use(express.json({limit: "100kb"}));
+app.use(PUBLIC_PREFIX, express.static(UPLOADS_ROOT, { maxAge: '7d', index: false, dotfiles: 'ignore' }));
 
-app.use(cooikeParser());
+app.use('/api', routes);
+app.use(notFoundHandler);
+app.use(errorHandler);
 
-
-app.use("/api/auth", authRoutes);
-
-module.exports = app
+module.exports = app;
